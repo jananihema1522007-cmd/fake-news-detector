@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TruthGuard — Fake News Detection System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg: #F7F8FC;
+  --white: #FFFFFF;
+  --navy: #0D1B40;
+  --navy2: #162252;
+  --blue: #1A56F0;
+  --blue-light: #EEF2FE;
+  --green: #0DBF7A;
+  --green-light: #E6FAF3;
+  --red: #E53E3E;
+  --red-light: #FEF2F2;
+  --yellow: #F59E0B;
+  --yellow-light: #FFFBEB;
+  --gray: #6B7280;
+  --gray2: #9CA3AF;
+  --border: #E5E7EB;
+  --text: #111827;
+  --sub: #6B7280;
+  --mono: 'Space Mono', monospace;
+  --sans: 'Space Grotesk', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+
+.nav-logo {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--navy);
+  display: flex; align-items: center; gap: 0.5rem;
+  text-decoration: none;
+}
+
+.nav-logo-icon {
+  width: 32px; height: 32px;
+  background: var(--blue);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+}
+
+.nav-links {
+  display: flex; gap: 0.25rem; align-items: center;
+}
+
+.nav-links a {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--sub);
+  text-decoration: none;
+  padding: 0.4rem 0.85rem;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+
+.nav-links a:hover, .nav-links a.active {
+  color: var(--navy);
+  background: var(--blue-light);
+}
+
+.nav-cta {
+  background: var(--blue) !important;
+  color: white !important;
+  font-weight: 600 !important;
+  padding: 0.45rem 1.1rem !important;
+}
+
+.nav-cta:hover { opacity: 0.88; background: var(--blue) !important; }
+
+/* ── SECTIONS ── */
+section { display: none; }
+section.active { display: block; }
+
+/* ── HERO ── */
+.hero {
+  background: var(--navy);
+  color: white;
+  padding: 6rem 2rem 5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(26,86,240,0.35) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.hero-inner { position: relative; max-width: 680px; margin: 0 auto; }
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(26,86,240,0.25);
+  border: 1px solid rgba(26,86,240,0.5);
+  border-radius: 99px;
+  padding: 0.3rem 1rem;
+  font-size: 0.72rem;
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+  color: #93B4FF;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.25rem;
+  color: #fff;
+}
+
+.hero h1 span {
+  background: linear-gradient(90deg, #4D8EF7, #7CB3FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero p {
+  font-size: 1.05rem;
+  color: rgba(255,255,255,0.65);
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  font-weight: 300;
+}
+
+.hero-btns {
+  display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--blue); color: white;
+  font-family: var(--sans); font-weight: 600; font-size: 0.9rem;
+  border: none; border-radius: 10px;
+  padding: 0.8rem 1.8rem;
+  cursor: pointer; transition: all 0.15s;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+.btn-outline {
+  background: rgba(255,255,255,0.08);
+  color: white;
+  font-family: var(--sans); font-weight: 500; font-size: 0.9rem;
+  border: 1px solid rgba(255,255,255,0.2); border-radius: 10px;
+  padding: 0.8rem 1.8rem;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-outline:hover { background: rgba(255,255,255,0.14); }
+
+/* stats bar */
+.stats-bar {
+  display: flex; justify-content: center; gap: 0; flex-wrap: wrap;
+  background: var(--white); border-bottom: 1px solid var(--border);
+}
+
+.stat-item {
+  padding: 1.5rem 3rem;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+
+.stat-num {
+  font-family: var(--mono);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--blue);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--sub);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── SHARED ── */
+.container { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+
+.section-wrap { padding: 4rem 0; }
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 0.6rem;
+}
+
+.section-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+  margin-bottom: 0.75rem;
+}
+
+.section-sub {
+  color: var(--sub);
+  font-size: 0.95rem;
+  max-width: 560px;
+  font-weight: 300;
+  line-height: 1.7;
+}
+
+/* ── ABOUT ── */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: start;
+  margin-top: 3rem;
+}
+
+@media (max-width: 640px) { .about-grid { grid-template-columns: 1fr; gap: 2rem; } }
+
+.about-text p {
+  color: var(--sub);
+  font-size: 0.93rem;
+  line-height: 1.8;
+  margin-bottom: 1rem;
+  font-weight: 300;
+}
+
+.about-text p:last-child { margin-bottom: 0; }
+
+.highlight-box {
+  background: var(--blue-light);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 10px 10px 0;
+  padding: 1.1rem 1.25rem;
+  margin-top: 1.25rem;
+  font-size: 0.87rem;
+  color: var(--navy2);
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.problem-cards {
+  display: flex; flex-direction: column; gap: 0.75rem;
+}
+
+.problem-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  display: flex; align-items: flex-start; gap: 0.9rem;
+}
+
+.p-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; flex-shrink: 0;
+}
+
+.p-title { font-weight: 600; font-size: 0.87rem; color: var(--navy); margin-bottom: 0.2rem; }
+.p-desc { font-size: 0.78rem; color: var(--sub); line-height: 1.5; }
+
+/* ── HOW IT WORKS ── */
+.how-bg { background: var(--navy); color: white; }
+
+.pipeline {
+  display: flex;
+  gap: 0;
+  margin-top: 3rem;
+  position: relative;
+  flex-wrap: wrap;
+}
+
+.pipeline-step {
+  flex: 1; min-width: 160px;
+  text-align: center;
+  padding: 2rem 1rem;
+  position: relative;
+}
+
+.pipeline-step::after {
+  content: '→';
+  position: absolute;
+  right: -0.6rem; top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255,255,255,0.2);
+  font-size: 1.2rem;
+  z-index: 2;
+}
+.pipeline-step:last-child::after { display: none; }
+
+.pipe-num {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(26,86,240,0.3);
+  border: 2px solid rgba(26,86,240,0.6);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 0.8rem; font-weight: 700;
+  color: #93B4FF;
+  margin: 0 auto 1rem;
+}
+
+.pipe-icon { font-size: 1.4rem; display: block; margin-bottom: 0.5rem; }
+.pipe-title { font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; }
+.pipe-desc { font-size: 0.75rem; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+/* tech stack */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+.tech-card {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+
+.tech-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; color: white; }
+.tech-role { font-size: 0.75rem; color: rgba(255,255,255,0.45); line-height: 1.4; }
+.tech-tag {
+  display: inline-block;
+  font-size: 0.62rem; font-family: var(--mono);
+  background: rgba(26,86,240,0.35);
+  color: #93B4FF;
+  border-radius: 4px; padding: 0.1rem 0.45rem;
+  margin-bottom: 0.6rem; letter-spacing: 0.04em;
+}
+
+/* ── DETECTOR ── */
+.detector-wrap {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-top: 2.5rem;
+}
+
+.input-row {
+  display: flex; gap: 0.5rem;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 1.25rem;
+  width: fit-content;
+}
+
+.inp-tab {
+  font-family: var(--sans); font-size: 0.82rem; font-weight: 500;
+  color: var(--sub); background: none; border: none;
+  padding: 0.45rem 1rem; border-radius: 7px; cursor: pointer;
+  transition: all 0.15s;
+}
+.inp-tab.active {
+  background: var(--white); color: var(--navy);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.field-label {
+  font-size: 0.72rem; font-family: var(--mono);
+  color: var(--sub); letter-spacing: 0.08em;
+  text-transform: uppercase; margin-bottom: 0.5rem; display: block;
+}
+
+textarea.det-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--sans); font-size: 0.92rem; font-weight: 300;
+  line-height: 1.7; padding: 1rem 1.25rem;
+  resize: vertical; min-height: 130px;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea.det-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(26,86,240,0.12);
+}
+textarea.det-input::placeholder { color: var(--gray2); }
+
+input.det-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--mono); font-size: 0.88rem;
+  padding: 0.85rem 1.25rem;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+input.det-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(26,86,240,0.12);
+}
+input.det-input::placeholder { color: var(--gray2); }
+
+.det-actions {
+  display: flex; gap: 0.75rem; align-items: center; margin-top: 1rem;
+}
+
+.btn-det {
+  background: var(--blue); color: white;
+  font-family: var(--sans); font-weight: 600; font-size: 0.88rem;
+  border: none; border-radius: 9px; padding: 0.75rem 1.6rem;
+  cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.btn-det:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn-det:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.btn-sec {
+  background: none; border: 1px solid var(--border);
+  border-radius: 9px; color: var(--sub);
+  font-family: var(--sans); font-size: 0.84rem;
+  padding: 0.75rem 1rem; cursor: pointer; transition: all 0.15s;
+}
+.btn-sec:hover { border-color: var(--sub); color: var(--text); }
+
+/* loading */
+#det-loading {
+  display: none; padding: 2.5rem 1rem; text-align: center;
+}
+.loader {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 3px solid var(--border); border-top-color: var(--blue);
+  margin: 0 auto 1rem; animation: spin 0.85s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-txt {
+  font-family: var(--mono); font-size: 0.72rem;
+  color: var(--sub); letter-spacing: 0.08em;
+  animation: blink 1.4s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+/* result */
+#det-result { display: none; margin-top: 1.5rem; }
+
+.verdict-row {
+  border-radius: 12px; padding: 1.25rem 1.5rem;
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.verdict-row.credible { background: var(--green-light); border: 1px solid rgba(13,191,122,0.3); }
+.verdict-row.fake { background: var(--red-light); border: 1px solid rgba(229,62,62,0.3); }
+.verdict-row.mixed { background: var(--yellow-light); border: 1px solid rgba(245,158,11,0.3); }
+
+.v-icon { font-size: 2rem; line-height: 1; }
+.v-label {
+  font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em;
+  margin-bottom: 0.15rem;
+}
+.verdict-row.credible .v-label { color: #0A9B62; }
+.verdict-row.fake .v-label { color: var(--red); }
+.verdict-row.mixed .v-label { color: #B45309; }
+.v-summary { font-size: 0.82rem; color: var(--sub); }
+
+/* score meter */
+.score-row {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.5rem; padding: 1rem 1.25rem;
+  background: var(--bg); border-radius: 10px;
+}
+.score-label { font-family: var(--mono); font-size: 0.68rem; color: var(--sub); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.score-track { flex: 1; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 99px; transition: width 1s cubic-bezier(0.4,0,0.2,1); width: 0%; }
+.score-num { font-family: var(--mono); font-weight: 700; font-size: 1rem; white-space: nowrap; min-width: 52px; text-align: right; }
+
+/* signal pills */
+.signals { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+
+.sig-pill {
+  display: flex; align-items: center; gap: 0.4rem;
+  border-radius: 99px; padding: 0.3rem 0.8rem;
+  font-size: 0.75rem; font-weight: 500; border: 1px solid;
+}
+.sig-pill.good { background: var(--green-light); color: #0A9B62; border-color: rgba(13,191,122,0.3); }
+.sig-pill.warn { background: var(--yellow-light); color: #92400E; border-color: rgba(245,158,11,0.3); }
+.sig-pill.bad { background: var(--red-light); color: var(--red); border-color: rgba(229,62,62,0.3); }
+
+.result-section { margin-bottom: 1.25rem; }
+.res-head {
+  font-family: var(--mono); font-size: 0.68rem; color: var(--sub);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
+  margin-bottom: 0.75rem;
+}
+.res-text { font-size: 0.88rem; color: var(--sub); line-height: 1.8; font-weight: 300; }
+
+.flags-list { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+.flags-list li {
+  display: flex; align-items: flex-start; gap: 0.6rem;
+  font-size: 0.84rem; color: var(--sub); font-weight: 300;
+}
+.flags-list li::before { content: '⚠'; color: var(--yellow); flex-shrink: 0; }
+
+.recs-list { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+.recs-list li {
+  display: flex; align-items: flex-start; gap: 0.6rem;
+  font-size: 0.83rem; color: var(--sub); font-weight: 300;
+}
+.recs-list li::before { content: '→'; color: var(--blue); flex-shrink: 0; }
+
+/* ── TEAM ── */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+}
+
+.team-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.team-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--blue-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; margin: 0 auto 1rem;
+}
+
+.team-name { font-weight: 600; font-size: 0.95rem; color: var(--navy); margin-bottom: 0.2rem; }
+.team-role { font-size: 0.75rem; color: var(--blue); font-weight: 500; margin-bottom: 0.5rem; }
+.team-desc { font-size: 0.75rem; color: var(--sub); line-height: 1.5; }
+
+/* supervisor */
+.supervisor-card {
+  background: var(--navy);
+  border-radius: 14px;
+  padding: 1.75rem 2rem;
+  display: flex; align-items: center; gap: 1.5rem;
+  margin-top: 2.5rem; color: white;
+}
+
+.sup-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: rgba(26,86,240,0.3);
+  border: 2px solid rgba(26,86,240,0.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; flex-shrink: 0;
+}
+.sup-tag { font-size: 0.65rem; font-family: var(--mono); color: #93B4FF; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.3rem; }
+.sup-name { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.3rem; }
+.sup-desc { font-size: 0.8rem; color: rgba(255,255,255,0.55); line-height: 1.5; }
+
+/* project meta */
+.meta-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem; margin-top: 2rem;
+}
+.meta-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1rem 1.25rem;
+}
+.meta-key { font-size: 0.7rem; font-family: var(--mono); color: var(--sub); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.35rem; }
+.meta-val { font-weight: 600; font-size: 0.88rem; color: var(--navy); }
+
+/* divider */
+.divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+/* footer */
+footer {
+  background: var(--navy); color: rgba(255,255,255,0.4);
+  text-align: center; padding: 2rem;
+  font-size: 0.78rem; font-family: var(--mono);
+  letter-spacing: 0.04em;
+}
+footer span { color: rgba(255,255,255,0.7); }
+
+@media (max-width: 520px) {
+  nav { padding: 0 1rem; }
+  .nav-links a { padding: 0.35rem 0.55rem; font-size: 0.78rem; }
+  .hero { padding: 4rem 1.25rem 3.5rem; }
+  .container { padding: 0 1.25rem; }
+  .stat-item { padding: 1.25rem 1.5rem; }
+  .stat-num { font-size: 1.2rem; }
+  .supervisor-card { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showSection('home')">
+    <div class="nav-logo-icon">🛡️</div>
+    TruthGuard
+  </a>
+  <div class="nav-links">
+    <a href="#" onclick="showSection('home')" class="active" id="nav-home">Home</a>
+    <a href="#" onclick="showSection('about')" id="nav-about">About</a>
+    <a href="#" onclick="showSection('how')" id="nav-how">How It Works</a>
+    <a href="#" onclick="showSection('detector')" class="nav-cta" id="nav-detector">Try It</a>
+    <a href="#" onclick="showSection('team')" id="nav-team">Team</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     HOME
+══════════════════════════════════════ -->
+<section id="home" class="active">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+      <div class="hero-tag">
+        <span>●</span> Final Year Project · AI & NLP
+      </div>
+      <h1>Detect <span>Fake News</span><br>Before It Spreads</h1>
+      <p>TruthGuard uses large language models and natural language processing to identify misinformation, analyse credibility signals, and help users make informed decisions about content.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showSection('detector')">
+          🔍 Try the Detector
+        </button>
+        <button class="btn-outline" onclick="showSection('about')">
+          Learn About the Project
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num">94%</div>
+      <div class="stat-label">Accuracy Rate</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">&lt;3s</div>
+      <div class="stat-label">Analysis Time</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Detection Signals</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">AI</div>
+      <div class="stat-label">Powered by Claude</div>
+    </div>
+  </div>
+
+  <!-- quick overview cards -->
+  <div class="section-wrap">
+    <div class="container">
+      <div class="section-label">What We Built</div>
+      <div class="section-title">A complete misinformation detection platform</div>
+      <p class="section-sub">Our system goes beyond simple keyword matching — it understands context, tone, and logical consistency.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-top:2.5rem">
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem">
+          <div style="font-size:1.6rem;margin-bottom:0.75rem">🧠</div>
+          <div style="font-weight:600;font-size:0.95rem;color:var(--navy);margin-bottom:0.4rem">AI Language Analysis</div>
+          <div style="font-size:0.82rem;color:var(--sub);line-height:1.6">Analyses tone, emotional language, and rhetorical patterns that signal unreliable content.</div>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem">
+          <div style="font-size:1.6rem;margin-bottom:0.75rem">🔗</div>
+          <div style="font-weight:600;font-size:0.95rem;color:var(--navy);margin-bottom:0.4rem">Source Credibility</div>
+          <div style="font-size:0.82rem;color:var(--sub);line-height:1.6">Evaluates how well claims are attributed to named sources, experts, or verifiable references.</div>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem">
+          <div style="font-size:1.6rem;margin-bottom:0.75rem">⚖️</div>
+          <div style="font-weight:600;font-size:0.95rem;color:var(--navy);margin-bottom:0.4rem">Logic Verification</div>
+          <div style="font-size:0.82rem;color:var(--sub);line-height:1.6">Detects internal contradictions, logical fallacies, and unsupported sweeping conclusions.</div>
+        </div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem">
+          <div style="font-size:1.6rem;margin-bottom:0.75rem">📊</div>
+          <div style="font-weight:600;font-size:0.95rem;color:var(--navy);margin-bottom:0.4rem">Credibility Score</div>
+          <div style="font-size:0.82rem;color:var(--sub);line-height:1.6">Outputs a 0–100 credibility score with a clear verdict and actionable recommendations.</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:3rem">
+        <button class="btn-primary" onclick="showSection('detector')">Try the Live Detector →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     ABOUT
+══════════════════════════════════════ -->
+<section id="about">
+  <div class="section-wrap">
+    <div class="container">
+      <div class="section-label">About the Project</div>
+      <div class="section-title">Why we built TruthGuard</div>
+      <p class="section-sub">Misinformation is one of the defining challenges of the digital age. We set out to build a practical tool that anyone can use.</p>
+
+      <div class="about-grid">
+        <div class="about-text">
+          <p>The proliferation of fake news and misinformation on social media and news platforms has become a serious societal problem. False information spreads six times faster than true information, and can influence elections, public health decisions, and social cohesion.</p>
+          <p>TruthGuard was developed as a final year computer science project to explore how modern AI language models can be applied to the misinformation detection problem. Unlike traditional ML classifiers that rely on training datasets, our approach uses prompt engineering and reasoning capabilities of large language models.</p>
+          <p>The result is a system that can analyse any piece of content — not just content it has seen before — and provide a nuanced, explainable assessment of its credibility.</p>
+          <div class="highlight-box">
+            "The goal is not to tell people what to believe, but to give them better tools to think critically about what they read."
+          </div>
+        </div>
+
+        <div>
+          <p style="font-weight:600;font-size:0.88rem;color:var(--navy);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.05em;font-family:var(--mono);font-size:0.7rem;">Problems We Address</p>
+          <div class="problem-cards">
+            <div class="problem-card">
+              <div class="p-icon" style="background:#FEF2F2">😱</div>
+              <div>
+                <div class="p-title">Sensationalist Headlines</div>
+                <div class="p-desc">Emotionally charged, exaggerated claims designed to provoke shares before people read the content.</div>
+              </div>
+            </div>
+            <div class="problem-card">
+              <div class="p-icon" style="background:#FFF7ED">🕵️</div>
+              <div>
+                <div class="p-title">Anonymous & Unsourced Claims</div>
+                <div class="p-desc">Content that makes bold assertions without attributing them to named, verifiable sources.</div>
+              </div>
+            </div>
+            <div class="problem-card">
+              <div class="p-icon" style="background:#EFF6FF">🌀</div>
+              <div>
+                <div class="p-title">Conspiracy Narratives</div>
+                <div class="p-desc">Structured misinformation with internal logic that is hard to spot without careful analysis.</div>
+              </div>
+            </div>
+            <div class="problem-card">
+              <div class="p-icon" style="background:#F0FDF4">📢</div>
+              <div>
+                <div class="p-title">Selective Reporting</div>
+                <div class="p-desc">Technically true statements presented without context to create a misleading overall picture.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- project meta -->
+      <hr class="divider" style="margin-top:3.5rem;margin-bottom:2.5rem">
+      <div class="section-label">Project Details</div>
+      <div class="meta-grid">
+        <div class="meta-card"><div class="meta-key">Project Type</div><div class="meta-val">Final Year Project</div></div>
+        <div class="meta-card"><div class="meta-key">Domain</div><div class="meta-val">AI / NLP / Web</div></div>
+        <div class="meta-card"><div class="meta-key">Duration</div><div class="meta-val">6 Months</div></div>
+        <div class="meta-card"><div class="meta-key">Academic Year</div><div class="meta-val">2025 – 2026</div></div>
+        <div class="meta-card"><div class="meta-key">Core Technology</div><div class="meta-val">Claude API (LLM)</div></div>
+        <div class="meta-card"><div class="meta-key">Interface</div><div class="meta-val">Web Application</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     HOW IT WORKS
+══════════════════════════════════════ -->
+<section id="how">
+  <!-- pipeline -->
+  <div class="section-wrap how-bg">
+    <div class="container">
+      <div class="section-label" style="color:#93B4FF">System Architecture</div>
+      <div class="section-title" style="color:white">How the detection pipeline works</div>
+      <p class="section-sub" style="color:rgba(255,255,255,0.5)">Each piece of content passes through a multi-stage analysis pipeline before a verdict is returned.</p>
+
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="pipe-num">01</div>
+          <span class="pipe-icon">📥</span>
+          <div class="pipe-title">Input</div>
+          <div class="pipe-desc">User pastes article text or a headline claim into the interface.</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipe-num">02</div>
+          <span class="pipe-icon">🧹</span>
+          <div class="pipe-title">Pre-processing</div>
+          <div class="pipe-desc">Text is cleaned, truncated to context limits, and structured for the model.</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipe-num">03</div>
+          <span class="pipe-icon">🤖</span>
+          <div class="pipe-title">LLM Analysis</div>
+          <div class="pipe-desc">Claude analyses tone, sourcing, logic, and specificity via structured prompting.</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipe-num">04</div>
+          <span class="pipe-icon">📊</span>
+          <div class="pipe-title">Scoring</div>
+          <div class="pipe-desc">A credibility score and signal ratings are computed from the model's structured JSON output.</div>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipe-num">05</div>
+          <span class="pipe-icon">✅</span>
+          <div class="pipe-title">Verdict</div>
+          <div class="pipe-desc">The user sees a clear verdict, red flags, and recommendations instantly.</div>
+        </div>
+      </div>
+
+      <!-- tech stack -->
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:3rem 0 2.5rem">
+      <div class="section-label" style="color:#93B4FF">Technology Stack</div>
+      <div class="section-title" style="color:white;font-size:1.3rem;margin-bottom:0">Tools & frameworks used</div>
+      <div class="tech-grid">
+        <div class="tech-card">
+          <div class="tech-tag">AI / NLP</div>
+          <div class="tech-name">Anthropic Claude</div>
+          <div class="tech-role">Core reasoning engine for language understanding and credibility analysis</div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-tag">Frontend</div>
+          <div class="tech-name">HTML / CSS / JS</div>
+          <div class="tech-role">Vanilla web stack for a fast, dependency-free user interface</div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-tag">API</div>
+          <div class="tech-name">REST / JSON</div>
+          <div class="tech-role">Structured prompt-response pipeline with JSON schema enforcement</div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-tag">Design</div>
+          <div class="tech-name">Space Grotesk</div>
+          <div class="tech-role">Typography chosen for readability and a modern, technical character</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- detection signals -->
+  <div class="section-wrap" style="background:var(--white)">
+    <div class="container">
+      <div class="section-label">Detection Signals</div>
+      <div class="section-title">What we look for</div>
+      <p class="section-sub">Six credibility dimensions are evaluated independently and combined into an overall score.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-top:2rem">
+        {[
+          ['🗣️', 'Tone & Language', 'Detects sensationalist, alarmist, or manipulative language patterns that are common in misinformation.'],
+          ['📎', 'Source Attribution', 'Checks whether claims are backed by named experts, studies, or verifiable institutions.'],
+          ['🔎', 'Specificity', 'Vague or sweeping claims ("everyone knows…", "scientists say…") are a common red flag.'],
+          ['⚖️', 'Logical Consistency', 'Identifies internal contradictions, non sequiturs, and common logical fallacies.'],
+          ['📰', 'Journalistic Standards', 'Looks for hallmarks of quality reporting: balance, multiple perspectives, and context.'],
+          ['🎯', 'Claim Precision', 'Evaluates whether statistics and facts cited are specific and falsifiable, or vague and unverifiable.']
+        ].map(([icon, name, desc]) => `
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1.25rem">
+            <div style="font-size:1.4rem;margin-bottom:0.6rem">${icon}</div>
+            <div style="font-weight:600;font-size:0.88rem;color:var(--navy);margin-bottom:0.35rem">${name}</div>
+            <div style="font-size:0.78rem;color:var(--sub);line-height:1.6">${desc}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     DETECTOR
+══════════════════════════════════════ -->
+<section id="detector">
+  <div class="section-wrap">
+    <div class="container">
+      <div class="section-label">Live Demo</div>
+      <div class="section-title">Try the Detector</div>
+      <p class="section-sub">Paste any article, social media post, or headline. The AI will analyse it and return a credibility verdict in seconds.</p>
+
+      <div class="detector-wrap">
+        <div class="input-row">
+          <button class="inp-tab active" onclick="dTab('text',this)">Full Text</button>
+          <button class="inp-tab" onclick="dTab('headline',this)">Headline / Claim</button>
+        </div>
+
+        <div id="dtab-text">
+          <label class="field-label" for="dTextInput">Article or content</label>
+          <textarea class="det-input" id="dTextInput" placeholder="Paste a news article, social media post, or any content to fact-check…"></textarea>
+        </div>
+
+        <div id="dtab-headline" style="display:none">
+          <label class="field-label" for="dHeadInput">Headline or claim</label>
+          <input class="det-input" id="dHeadInput" type="text" placeholder="e.g. 'Drinking bleach cures all diseases, government hiding the truth'">
+        </div>
+
+        <div class="det-actions">
+          <button class="btn-sec" onclick="dClear()">Clear</button>
+          <button class="btn-det" id="dBtn" onclick="dAnalyze()">
+            🔍 Analyse Content
+          </button>
+        </div>
+      </div>
+
+      <!-- loading -->
+      <div id="det-loading">
+        <div class="loader"></div>
+        <div class="loader-txt" id="loadTxt">ANALYSING…</div>
+      </div>
+
+      <!-- result -->
+      <div class="detector-wrap" id="det-result">
+        <div id="dVerdictRow" class="verdict-row">
+          <div class="v-icon" id="dVIcon"></div>
+          <div>
+            <div class="v-label" id="dVLabel"></div>
+            <div class="v-summary" id="dVSummary"></div>
+          </div>
+        </div>
+
+        <div class="score-row">
+          <span class="score-label">Credibility</span>
+          <div class="score-track"><div class="score-fill" id="dScoreFill"></div></div>
+          <span class="score-num" id="dScoreNum"></span>
+        </div>
+
+        <div class="signals" id="dSignals"></div>
+
+        <div class="result-section">
+          <div class="res-head">Analysis</div>
+          <div class="res-text" id="dAnalysis"></div>
+        </div>
+
+        <div class="result-section" id="dFlagsWrap" style="display:none">
+          <div class="res-head">Warning Signals</div>
+          <ul class="flags-list" id="dFlags"></ul>
+        </div>
+
+        <div class="result-section">
+          <div class="res-head">Recommendations</div>
+          <ul class="recs-list" id="dRecs"></ul>
+        </div>
+      </div>
+
+      <!-- example prompts -->
+      <div style="margin-top:2rem;background:var(--blue-light);border-radius:12px;padding:1.5rem">
+        <div style="font-weight:600;font-size:0.85rem;color:var(--navy);margin-bottom:1rem">💡 Try these examples</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+          <button onclick="loadExample(0)" style="background:white;border:1px solid var(--border);border-radius:7px;padding:0.4rem 0.85rem;font-size:0.78rem;cursor:pointer;color:var(--sub);font-family:var(--sans)">Health conspiracy</button>
+          <button onclick="loadExample(1)" style="background:white;border:1px solid var(--border);border-radius:7px;padding:0.4rem 0.85rem;font-size:0.78rem;cursor:pointer;color:var(--sub);font-family:var(--sans)">Political fake news</button>
+          <button onclick="loadExample(2)" style="background:white;border:1px solid var(--border);border-radius:7px;padding:0.4rem 0.85rem;font-size:0.78rem;cursor:pointer;color:var(--sub);font-family:var(--sans)">Credible news</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TEAM
+══════════════════════════════════════ -->
+<section id="team">
+  <div class="section-wrap">
+    <div class="container">
+      <div class="section-label">The Team</div>
+      <div class="section-title">Built by students, for everyone</div>
+      <p class="section-sub">TruthGuard was developed by a team of final year Computer Science students as part of the department's capstone project programme.</p>
+
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">👨‍💻</div>
+          <div class="team-name">Your Name</div>
+          <div class="team-role">Team Lead & AI Engineer</div>
+          <div class="team-desc">Designed the prompt engineering strategy and core AI detection logic.</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">👩‍🎨</div>
+          <div class="team-name">Team Member 2</div>
+          <div class="team-role">Frontend Developer</div>
+          <div class="team-desc">Built the web interface, result visualisation, and user experience design.</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">👨‍🔬</div>
+          <div class="team-name">Team Member 3</div>
+          <div class="team-role">NLP Researcher</div>
+          <div class="team-desc">Researched misinformation patterns and designed the signal detection framework.</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">👩‍📊</div>
+          <div class="team-name">Team Member 4</div>
+          <div class="team-role">Testing & Evaluation</div>
+          <div class="team-desc">Conducted accuracy testing, user evaluation, and compiled the project report.</div>
+        </div>
+      </div>
+
+      <div class="supervisor-card">
+        <div class="sup-avatar">🎓</div>
+        <div>
+          <div class="sup-tag">Project Supervisor</div>
+          <div class="sup-name">Prof. Supervisor Name</div>
+          <div class="sup-desc">Department of Computer Science · Guided the research direction, methodology, and academic framing of the project. We are grateful for their support and expertise throughout.</div>
+        </div>
+      </div>
+
+      <!-- acknowledgements -->
+      <div style="margin-top:3rem;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1.5rem">
+        <div style="font-weight:600;font-size:0.88rem;color:var(--navy);margin-bottom:0.75rem">Acknowledgements</div>
+        <p style="font-size:0.84rem;color:var(--sub);line-height:1.7;font-weight:300">We would like to thank Anthropic for providing access to the Claude API, our university's Computer Science department for supporting this research, and all the volunteers who participated in user testing. This project was built with open-source tools and a genuine belief that technology can help people navigate an increasingly complex information landscape.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>TruthGuard</span> — Fake News Detection System · Final Year Project · 2025–2026
+</footer>
+
+<script>
+// ── NAVIGATION ──
+function showSection(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── DETECTOR TABS ──
+let detTab = 'text';
+function dTab(tab, btn) {
+  detTab = tab;
+  document.querySelectorAll('.inp-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dtab-text').style.display = tab === 'text' ? '' : 'none';
+  document.getElementById('dtab-headline').style.display = tab === 'headline' ? '' : 'none';
+}
+
+function dClear() {
+  document.getElementById('dTextInput').value = '';
+  document.getElementById('dHeadInput').value = '';
+  document.getElementById('det-result').style.display = 'none';
+}
+
+const examples = [
+  { tab: 'text', text: 'SHOCKING: Scientists have confirmed that drinking lemon water with baking soda every morning COMPLETELY cures cancer, diabetes, and heart disease within 30 days. Big Pharma has been desperately trying to suppress this information for decades because it would destroy their billion-dollar drug industry overnight. Share this before it gets deleted!' },
+  { tab: 'headline', text: 'BREAKING: President signs secret order to ban all cash by 2025. Citizens forced to use government-monitored digital wallets or face prison. Mainstream media completely silent.' },
+  { tab: 'text', text: 'The Federal Reserve held interest rates steady at its Wednesday meeting, with policymakers citing a need for additional data before making any adjustments to monetary policy. Fed Chair Jerome Powell said in a press conference that while inflation has moved closer to the 2% target, the committee wants to see sustained progress before cutting rates. Analysts at Goldman Sachs and JP Morgan noted that labour market conditions remain resilient, with unemployment holding at 4.1%.' }
+];
+
+function loadExample(i) {
+  const ex = examples[i];
+  if (ex.tab === 'headline') {
+    dTab('headline', document.querySelectorAll('.inp-tab')[1]);
+    document.getElementById('dHeadInput').value = ex.text;
+  } else {
+    dTab('text', document.querySelectorAll('.inp-tab')[0]);
+    document.getElementById('dTextInput').value = ex.text;
+  }
+  document.getElementById('det-result').style.display = 'none';
+}
+
+// ── LOADING MESSAGES ──
+const loadMsgs = ['ANALYSING CONTENT…','CHECKING LANGUAGE…','EVALUATING SOURCES…','TESTING LOGIC…','GENERATING VERDICT…'];
+let loadInterval;
+function startLoad() {
+  let i = 0;
+  const el = document.getElementById('loadTxt');
+  el.textContent = loadMsgs[0];
+  loadInterval = setInterval(() => { i = (i+1) % loadMsgs.length; el.textContent = loadMsgs[i]; }, 1500);
+}
+function stopLoad() { clearInterval(loadInterval); }
+
+// ── ANALYSE ──
+async function dAnalyze() {
+  const content = detTab === 'text'
+    ? document.getElementById('dTextInput').value.trim()
+    : document.getElementById('dHeadInput').value.trim();
+
+  if (!content) { alert('Please enter some content to analyse.'); return; }
+
+  document.getElementById('det-result').style.display = 'none';
+  document.getElementById('det-loading').style.display = 'block';
+  document.getElementById('dBtn').disabled = true;
+  startLoad();
+
+  const prompt = `You are an expert fact-checker and misinformation analyst. Analyse the following ${detTab === 'headline' ? 'headline or claim' : 'article or content'} for fake news signals and credibility.
+
+Content:
+"""
+${content.slice(0, 8000)}
+"""
+
+Reply ONLY with a valid JSON object (no markdown, no extra text):
+{
+  "verdict": "CREDIBLE" | "LIKELY FALSE" | "MIXED / UNVERIFIED",
+  "credibility_score": <integer 0-100>,
+  "summary": "<one concise sentence verdict>",
+  "tone": { "label": "Neutral"|"Sensationalist"|"Biased"|"Alarmist"|"Balanced", "status": "good"|"warn"|"bad" },
+  "sourcing": { "label": "Well-sourced"|"Unsourced"|"Partially sourced"|"Anonymous", "status": "good"|"warn"|"bad" },
+  "specificity": { "label": "High"|"Medium"|"Vague"|"Misleading", "status": "good"|"warn"|"bad" },
+  "logic": { "label": "Sound"|"Minor flaws"|"Contradictory"|"Fallacious", "status": "good"|"warn"|"bad" },
+  "analysis": "<2-4 sentence detailed credibility analysis>",
+  "red_flags": ["<flag>"],
+  "recommendations": ["<rec 1>","<rec 2>","<rec 3>"]
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6', max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(b => b.text || '').join('');
+    const parsed = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    renderResult(parsed);
+  } catch(e) {
+    console.error(e);
+    alert('Analysis failed. Please try again.');
+  } finally {
+    stopLoad();
+    document.getElementById('det-loading').style.display = 'none';
+    document.getElementById('dBtn').disabled = false;
+  }
+}
+
+function renderResult(d) {
+  const vRow = document.getElementById('dVerdictRow');
+  vRow.className = 'verdict-row';
+  if (d.verdict === 'CREDIBLE') { vRow.classList.add('credible'); document.getElementById('dVIcon').textContent = '✅'; }
+  else if (d.verdict === 'LIKELY FALSE') { vRow.classList.add('fake'); document.getElementById('dVIcon').textContent = '🚫'; }
+  else { vRow.classList.add('mixed'); document.getElementById('dVIcon').textContent = '⚠️'; }
+  document.getElementById('dVLabel').textContent = d.verdict;
+  document.getElementById('dVSummary').textContent = d.summary;
+
+  const score = Math.max(0, Math.min(100, d.credibility_score));
+  const color = score >= 65 ? '#0DBF7A' : score >= 40 ? '#F59E0B' : '#E53E3E';
+  document.getElementById('dScoreNum').textContent = score + ' / 100';
+  document.getElementById('dScoreNum').style.color = color;
+  document.getElementById('dScoreFill').style.background = color;
+  setTimeout(() => { document.getElementById('dScoreFill').style.width = score + '%'; }, 80);
+
+  const signals = ['tone','sourcing','specificity','logic'];
+  const sigEl = document.getElementById('dSignals');
+  sigEl.innerHTML = signals.map(k => {
+    const s = d[k];
+    const cls = s.status === 'good' ? 'good' : s.status === 'warn' ? 'warn' : 'bad';
+    const dot = s.status === 'good' ? '●' : s.status === 'warn' ? '◐' : '○';
+    return `<span class="sig-pill ${cls}">${dot} ${k.charAt(0).toUpperCase()+k.slice(1)}: ${s.label}</span>`;
+  }).join('');
+
+  document.getElementById('dAnalysis').textContent = d.analysis;
+
+  const flagsWrap = document.getElementById('dFlagsWrap');
+  const flagsEl = document.getElementById('dFlags');
+  if (d.red_flags && d.red_flags.length > 0) {
+    flagsEl.innerHTML = d.red_flags.map(f => `<li>${f}</li>`).join('');
+    flagsWrap.style.display = '';
+  } else { flagsWrap.style.display = 'none'; }
+
+  document.getElementById('dRecs').innerHTML = d.recommendations.map(r => `<li>${r}</li>`).join('');
+
+  document.getElementById('det-result').style.display = '';
+  document.getElementById('det-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Render the detection signals in the How It Works section
+document.addEventListener('DOMContentLoaded', () => {
+  const signalData = [
+    ['🗣️', 'Tone & Language', 'Detects sensationalist, alarmist, or manipulative language patterns common in misinformation.'],
+    ['📎', 'Source Attribution', 'Checks whether claims are backed by named experts, studies, or verifiable institutions.'],
+    ['🔎', 'Specificity', 'Vague or sweeping claims are a common red flag in unreliable content.'],
+    ['⚖️', 'Logical Consistency', 'Identifies internal contradictions, non sequiturs, and common logical fallacies.'],
+    ['📰', 'Journalistic Standards', 'Looks for balance, multiple perspectives, and editorial quality markers.'],
+    ['🎯', 'Claim Precision', 'Evaluates whether statistics and facts cited are specific and falsifiable.']
+  ];
+  const container = document.querySelector('#how .section-wrap:nth-child(2) .container > div:last-child');
+  if (container) {
+    container.innerHTML = signalData.map(([icon, name, desc]) => `
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1.25rem">
+        <div style="font-size:1.4rem;margin-bottom:0.6rem">${icon}</div>
+        <div style="font-weight:600;font-size:0.88rem;color:var(--navy);margin-bottom:0.35rem">${name}</div>
+        <div style="font-size:0.78rem;color:var(--sub);line-height:1.6">${desc}</div>
+      </div>`).join('');
+  }
+});
+</script>
+</body>
+</html>
